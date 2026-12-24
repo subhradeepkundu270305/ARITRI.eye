@@ -186,5 +186,5 @@ class FlowAssembly(Assembly):
             show = ease((progress-.36*self.delay)/.29)
             alpha[ids] = show*(self.opacity[ids]+(1-self.opacity[ids])*fly[ids]**2)
         # Use actual atlas glyphs from the first frame, including the soft detail pass.
-        mix = fly*(.62+.38*ease((phase-.63)/.36))
+        mix = fly*np.float32(.62+.38*ease((phase-.63)/.36))
         return x,y,alpha,mix,self.temp

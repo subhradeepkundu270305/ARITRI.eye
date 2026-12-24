@@ -24,7 +24,8 @@ class Bindi:
         x0,y0 = math.floor(self.x*w/width),math.floor(self.y*h/height)
         x1,y1 = math.ceil((self.x+sw)*w/width),math.ceil((self.y+sh)*h/height)
         y,x = np.mgrid[y0:y1,x0:x1].astype('f')
-        u,v = (x+.5)*width/w-self.x-.5,(y+.5)*height/h-self.y-.5
+        u = ((x+.5)*width/w-self.x-.5).astype('f')
+        v = ((y+.5)*height/h-self.y-.5).astype('f')
         alpha = cv2.remap(self.mask,u,v,cv2.INTER_LINEAR)
         alpha[cv2.remap(self.mask,u,v,cv2.INTER_NEAREST)==0] = 0
         light = cv2.remap(self.tone,u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
@@ -34,13 +35,13 @@ class Bindi:
         nx = math.ceil((self.x+sw)*cols/width)-i
         ny = math.ceil((self.y+sh)*rows/height)-j
         gy,gx = np.mgrid[j:j+ny,i:i+nx].astype('f')
-        cell = cv2.remap(self.tone,(gx+.5)*width/cols-self.x-.5,
-                         (gy+.5)*height/rows-self.y-.5,cv2.INTER_LINEAR,
+        cell = cv2.remap(self.tone,((gx+.5)*width/cols-self.x-.5).astype('f'),
+                         ((gy+.5)*height/rows-self.y-.5).astype('f'),cv2.INTER_LINEAR,
                          borderMode=cv2.BORDER_REPLICATE)
         glyphs = raster(np.rint(193+62*cell).astype('uint8'),tiles)
         _,th,tw = tiles.shape
-        ink = cv2.remap(glyphs,((x+.5)*cols/w-i)*tw-.5,
-                        ((y+.5)*rows/h-j)*th-.5,cv2.INTER_LINEAR)
+        ink = cv2.remap(glyphs,(((x+.5)*cols/w-i)*tw-.5).astype('f'),
+                        (((y+.5)*rows/h-j)*th-.5).astype('f'),cv2.INTER_LINEAR)
         # Premultiplied BGRA, from vermilion through red to a soft pink highlight.
         gain = np.minimum(1,ink.astype('f')/180)*(alpha/255.)
         main = np.minimum(1,light*2)
@@ -87,4 +88,4 @@ class BindiTracker:
         mask = np.rint(np.clip(pigment[region]/14,0,1)*255*inside).astype('uint8')
         gray = cv2.cvtColor(roi[region],cv2.COLOR_BGR2GRAY).astype('f')
         tone = np.clip((gray-48)/54,0,1)
-        return Bindi(left+x,top+y,mask,tone)
+        return Bindi(int(left+x),int(top+y),mask,tone)
